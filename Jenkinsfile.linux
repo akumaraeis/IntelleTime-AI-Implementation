@@ -15,7 +15,7 @@ pipeline {
     stages {
         stage('Checkout Code') {
             steps {
-                git branch: 'main', url: 'https://github.com/akumaraeis/TimeSheet_Application.git'
+                git branch: 'main', url: 'https://github.com/akumaraeis/IntelleTime-AI-Implementation.git'
             }
         }
 
@@ -48,7 +48,7 @@ pipeline {
             emailext(
                 subject: "[IntelleTime Regression] Build #${env.BUILD_NUMBER} — ${currentBuild.currentResult}",
                 body: '${SCRIPT, template="groovy-html.template"}',
-                to: 'REPLACE_WITH_RECIPIENT_LIST@example.com',
+                to: 'akumar@ndtatlas.com',
                 attachmentsPattern: 'ExtentReport/*.html',
                 attachLog: false
             )
