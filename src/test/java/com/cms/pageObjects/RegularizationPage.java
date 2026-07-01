@@ -61,6 +61,12 @@ public class RegularizationPage extends BaseTest{
 	@FindBy(xpath="//a[normalize-space()='Regularization Requests']")
 	private WebElement Regularizations ;
 
+	@FindBy(xpath="(//*[contains(text(),'Regularization Approvals')])[2]")
+	private WebElement ApprovalRegularizations ;
+
+	@FindBy(xpath="//*[contains(text(),'Approve/Reject')]")
+	private WebElement ApprovalRegularizationsBtn ;
+
 	@FindBy(xpath="(//button[contains(text(),'Regularize')])[1]")
 	private WebElement RegularizationBtn ;
 	
@@ -91,6 +97,11 @@ public class RegularizationPage extends BaseTest{
 	@FindBy(xpath="//*[contains(text(),'Regularization updated successfully!')]")
 	private WebElement SuccessMsg ;
 	
+	@FindBy(xpath="//textarea[@placeholder='Enter reason']")
+	private WebElement CommentMsg ;
+
+	@FindBy(xpath="//*[contains(text(),'Select Status')]")
+	private WebElement Status ;
 	// *********Construction Declaration to initialize Data Member********	
 	
 	public RegularizationPage(WebDriver driverR)
@@ -280,7 +291,16 @@ public class RegularizationPage extends BaseTest{
 		Regularizations.click();
 	}
 	
-	
+		public void ClickonApproveRegularizationsBtn() throws InterruptedException
+	{
+		Utility.ExplicitWait(ApprovalRegularizations);
+
+		Utility.showCallout("Selecting Regularization ", ApprovalRegularizations);
+
+		js = (JavascriptExecutor)driver2;
+		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",Regularizations );
+		ApprovalRegularizations.click();
+	}
 	
 	public void ClickonRegularizationRequestBtn() throws InterruptedException
 	{

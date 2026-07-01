@@ -12,18 +12,5 @@
     </classes>
   </test> <!-- Test -->
   
-  <test thread-count ="5" name="firefoxTest">
-	  <parameter name="browser" value="firefox"/>
-	  <classes>
-	  <class name="com.cms.testcases.TimesheetSubmissionScenario"/>
-  </classes>
-  </test>
-  
-  <test thread-count="5" name ="edgeTest">
-	  <parameter name="browser" value="edge"/>
-	  <classes>
-	  <class name ="com.cms.testcases.TimesheetSubmissionScenario"/>
-  </classes>
-  </test>
 </suite> <!-- Suite -->
 

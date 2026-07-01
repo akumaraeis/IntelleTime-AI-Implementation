@@ -131,8 +131,8 @@ public class AddTaskPage extends BaseTest{
 	
 	@FindBy(xpath="//button[normalize-space()='Submit']")
 	private WebElement TaskSubmit ;
-	
-	@FindBy(xpath="//div[@id='1']")
+
+	@FindBy(xpath="//div[contains(text(),'Task created successfully')] | //*[contains(@class,'Toastify__toast-body') and contains(normalize-space(),'Task')]")
 	private WebElement taskSuccessfulMsg ;
 	
 	@FindBy(xpath="//button[normalize-space()='Select Date Range']")
@@ -159,19 +159,19 @@ public class AddTaskPage extends BaseTest{
 	@FindBy(xpath="//span[normalize-space()='Search']")
 	private WebElement SereachDate ;
 	
-	@FindBy(xpath="//*[contains(text(),'Attendance')]")
+	@FindBy(xpath="//*[contains(text(),'Clock & Attendance')]")
 	private WebElement Attendance ;
 	
-	@FindBy(xpath="(//*[contains(text(),'Time In')])[2]")
+	@FindBy(xpath="(//*[contains(text(),'Clock In')])[2]")
 	private WebElement TimeIn ;
 	
-	@FindBy(xpath="(//*[contains(text(),'Lunch/Break Time In')])[2]")
+	@FindBy(xpath="//*[contains(text(),'Start Break')]")
 	private WebElement BreakIn ;
 	
-	@FindBy(xpath="(//*[contains(text(),'Lunch/Break Time Out')])[2]")
+	@FindBy(xpath="(//*[contains(text(),'End Break')])[2]")
 	private WebElement BreakOut ;
 	
-	@FindBy(xpath="(//*[contains(text(),'Time Out')])[4]")
+	@FindBy(xpath="(//*[contains(text(),'Clock Out')])[2]")
 	private WebElement TimeOut ;
 	
 	@FindBy(xpath="//button[normalize-space()='Confirm']")
@@ -350,7 +350,7 @@ public class AddTaskPage extends BaseTest{
 		Utility.showCallout("Adding Task using AutomationScript", AddTaskBtn);
 		js = (JavascriptExecutor)driver2;
 		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:2px solid green;')",AddTaskBtn );
-		AddTaskBtn.click();
+		Utility.safeClick(driver2, js, AddTaskBtn);
 	    Thread.sleep(2000);
 	}
 	
@@ -472,11 +472,10 @@ public class AddTaskPage extends BaseTest{
 	
 	public String GetTaskSuccessfulNotification() throws InterruptedException
 	{
-		Utility.ExplicitWait(taskSuccessfulMsg);
-		Utility.showCallout2("Validation Checks on Task Successful", taskSuccessfulMsg);
-//		js = (JavascriptExecutor)driver2;
-//		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:2px solid green;')",taskSuccessfulMsg );
-		String ActualMsg = taskSuccessfulMsg.getText();
+		WebDriverWait wait = new WebDriverWait(driver2, Duration.ofSeconds(15));
+		WebElement toastEl = wait.until(ExpectedConditions.visibilityOf(taskSuccessfulMsg));
+		Utility.showCallout2("Validation Checks on Task Successful", toastEl);
+		String ActualMsg = toastEl.getText().trim();
 		Log.info("Successful Message received on Timesheet"+ActualMsg);
 		Thread.sleep(2000);
 		return ActualMsg ;

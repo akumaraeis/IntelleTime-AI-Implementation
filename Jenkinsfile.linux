@@ -1,0 +1,57 @@
+// Pipeline for the Ubuntu regression server (local WiFi office box).
+// Separate from the root Jenkinsfile, which stays Windows/bat-only for the existing agent.
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        APP_URL = 'http://192.168.1.10:8086'
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/akumaraeis/TimeSheet_Application.git'
+            }
+        }
+
+        stage('Setup Maven') {
+            steps {
+                sh 'mvn clean install -DskipTests'
+            }
+        }
+
+        stage('Run Master Regression Suite') {
+            steps {
+                sh '''
+                    xvfb-run -a --server-args="-screen 0 1920x1080x24" \
+                        mvn test -DappURL=${APP_URL} \
+                        -Dsurefire.suiteXmlFiles=src/test/resources/MasterRegressionSuite.xml
+                '''
+            }
+        }
+
+        stage('Publish TestNG Report') {
+            steps {
+                publishTestNGResult testResultsPattern: '**/test-output/testng-results.xml'
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'ExtentReport/*.html, test-output/*.html', fingerprint: true, allowEmptyArchive: true
+            emailext(
+                subject: "[IntelleTime Regression] Build #${env.BUILD_NUMBER} — ${currentBuild.currentResult}",
+                body: '${SCRIPT, template="groovy-html.template"}',
+                to: 'REPLACE_WITH_RECIPIENT_LIST@example.com',
+                attachmentsPattern: 'ExtentReport/*.html',
+                attachLog: false
+            )
+        }
+    }
+}

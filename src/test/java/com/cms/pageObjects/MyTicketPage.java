@@ -33,10 +33,10 @@ public class MyTicketPage extends BaseTest {
 
 	// ─── Sidebar Navigation ───────────────────────────────────────────────────
 
-	@FindBy(xpath = "//span[@class='d-flex align-items-center gap-2']//span[contains(text(),'My Leaves')]")
+	@FindBy(xpath = "//*[contains(@class,'d-flex') and contains(@class,'align-items-center')]//span[contains(text(),'My Leaves')]")
 	private WebElement MyLeaves;
 
-	@FindBy(xpath = "//span[@class='d-flex align-items-center gap-2']//span[contains(text(),'Ticket')]")
+	@FindBy(xpath = "//*[contains(@class,'d-flex') and contains(@class,'align-items-center')]//span[contains(text(),'Ticket')]")
 	private WebElement MyTicketNav;
 
 	// ─── My Ticket Page Controls ──────────────────────────────────────────────

@@ -6,6 +6,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
+import java.time.Duration;
+
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
@@ -13,6 +15,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.cms.basetest.BaseTest;
 import com.cms.utility.Utility;
@@ -159,7 +163,9 @@ public class ShortLeavePage extends BaseTest {
 	// ─── Apply Short Leave Button (on landing page) ───────────────────────────
 
 	public void ClickonApplyShortLeaveBtn() throws InterruptedException {
-		Utility.ExplicitClickWait(ApplyShortLeaveBtn);
+		// 30s wait — if button isn't visible by then, short leave already exists for today
+		new WebDriverWait(driver2, Duration.ofSeconds(30))
+			.until(ExpectedConditions.elementToBeClickable(ApplyShortLeaveBtn));
 		Utility.showCallout("Clicking Apply Short Leave Button", ApplyShortLeaveBtn);
 		js = (JavascriptExecutor) driver2;
 		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')", ApplyShortLeaveBtn);

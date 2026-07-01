@@ -157,25 +157,25 @@ public class ApplyLeavePage extends BaseTest{
 	@FindBy(xpath="//li[normalize-space()='100']")
 	private WebElement SelectRecordsPerPage ;
 	
-	@FindBy(xpath="//button[normalize-space()='Apply Leave']")
+	@FindBy(xpath="//button[normalize-space()='+ Apply Leave']")
 	private WebElement ApplyLeave ;
 	
-	@FindBy(xpath="//div[contains(text(),\"Apply Leave\")]")
+	@FindBy(xpath="//*[@class=\"d-flex justify-content-start\"]")
 	private WebElement ApplyLeaveonModal ;
 	
-	@FindBy(xpath="//select[@aria-label='Select Activity']")
+	@FindBy(xpath="//select[@aria-label='Select Leave Type']")
 	private WebElement LeaveType ;
 	
 	@FindBy(xpath="//textarea[@placeholder='Enter comment']")
 	private WebElement Comment ;
 	
-	@FindBy(xpath="//*[contains(@class,\"form-control form-control-sm border\")]")
+	@FindBy(xpath="(//*[contains(@class,\"form-control form-control-sm border\")])[1]")
 	private WebElement FromDate ;
 	
-	@FindBy(xpath="(//*[contains(@class,\"orm-control form-control-sm border border-seconda\")])[2]")
+	@FindBy(xpath="(//*[contains(@class,\"form-control form-control-sm border\")])[2]")
 	private WebElement ToDate ;
 	
-	@FindBy(xpath="//span[@class='d-flex align-items-center gap-2']//span[contains(text(),'My Leaves')]")
+	@FindBy(xpath="//*[contains(text(),\"My Leaves\")]")
 	private WebElement MyLeave ;	
 	
 	@FindBy(xpath="//a[contains(@class,'border-end rounded-start rounded-pill text-end mb-2 bg-gradient bg-opacity-25 nav-link active')]")
@@ -283,77 +283,78 @@ public class ApplyLeavePage extends BaseTest{
 		Timesheet.click();
 	}
 
-	public void  ClickonApplyLeave() throws InterruptedException
+	/** Navigates to My Leaves and opens the Apply Leave form. Does not fill or submit it. */
+	public void OpenApplyLeaveForm() throws InterruptedException
 	{
-		 try {
-		Utility.ExplicitWait(MyLeave);
-	    MyLeave.click();	
-	    Utility.waitForSeconds(2);
-		Utility.ExplicitWait(ApplyLeave);		
+		WebDriverWait wait = new WebDriverWait(driver2, Duration.ofSeconds(15));
+		js = (JavascriptExecutor) driver2;
+
+		// Navigate to My Leaves
+		wait.until(ExpectedConditions.elementToBeClickable(MyLeave));
+		MyLeave.click();
+		Utility.waitForSeconds(2);
+
+		// Click "+ Apply Leave" button
+		wait.until(ExpectedConditions.elementToBeClickable(ApplyLeave));
 		Utility.showCallout("Selecting Apply Leave Module", ApplyLeave);
-		js = (JavascriptExecutor)driver2;
-		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",ApplyLeave );		
+		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')", ApplyLeave);
 		ApplyLeave.click();
-		
-		Utility.waitForSeconds(1);
+		Utility.waitForSeconds(2);
+	}
+
+	/** Fills the already-open Apply Leave form (dates, leave type, comment) and submits it. */
+	public void FillAndSubmitApplyLeave() throws InterruptedException
+	{
+		WebDriverWait wait = new WebDriverWait(driver2, Duration.ofSeconds(15));
+
+		// Compute dynamic datepicker day classes
+		LocalDate fromDay = LocalDate.now().plusDays(4);
+		LocalDate toDay = LocalDate.now().plusDays(5);
+		String fromDayClass = String.format("react-datepicker__day--%03d", fromDay.getDayOfMonth());
+		String toDayClass   = String.format("react-datepicker__day--%03d", toDay.getDayOfMonth());
+		Log.info("Datepicker — fromDay class: " + fromDayClass + ", toDay class: " + toDayClass);
+
+		// Open From Date picker and select day
+		wait.until(ExpectedConditions.elementToBeClickable(FromDate));
 		FromDate.click();
-		driverR.findElement(By.xpath("//*[contains(@class,\"react-datepicker__day react-datepicker__day--028\")]")).click();
-/*		FromDate.sendKeys(Keys.chord(Keys.CONTROL,"a"));
-		FromDate.sendKeys(Keys.DELETE);
 		Utility.waitForSeconds(1);
-		
-		String LeaveDate = generateRandomDate();
-		Object targetDay = LeaveDate.getDayOfMonth();
-		String targetMonth = 
-				targetDay.format(
-	                DateTimeFormatter
-	                    .ofPattern("MMMM yyyy"));
-		FromDate.sendKeys(LeaveDate);
-		FromDate.sendKeys(Keys.TAB);
-		Utility.waitForSeconds(2);
-	*/
-		
+		WebElement fromDayEl = wait.until(ExpectedConditions.elementToBeClickable(
+			By.xpath("//*[contains(@class,'" + fromDayClass + "') and not(contains(@class,'outside-month'))]")));
+		fromDayEl.click();
+		Utility.waitForSeconds(1);
+
+		// Open To Date picker and select day
+		wait.until(ExpectedConditions.elementToBeClickable(ToDate));
 		ToDate.click();
-		driverR.findElement(By.xpath("//*[contains(@class,\"react-datepicker__day react-datepicker__day--030\")]")).click();
-		
-/*		ToDate.sendKeys(Keys.chord(Keys.CONTROL,"a"));
-		ToDate.sendKeys(Keys.DELETE);
 		Utility.waitForSeconds(1);
-		ToDate.sendKeys(LeaveDate);
-		ToDate.sendKeys(Keys.TAB);
-		*/
+		WebElement toDayEl = wait.until(ExpectedConditions.elementToBeClickable(
+			By.xpath("//*[contains(@class,'" + toDayClass + "') and not(contains(@class,'outside-month'))]")));
+		toDayEl.click();
 		Utility.waitForSeconds(2);
-		Actions act = new Actions(driverR);
-		act.moveToElement(ApplyLeaveonModal).click().perform();	
-		Utility.waitForSeconds(2);
-		Select s1 = new Select(LeaveType);
-		s1.selectByVisibleText("Full Day - Casual Leave");
+
+		// Select leave type
+		wait.until(ExpectedConditions.elementToBeClickable(LeaveType));
+		Select leaveTypeSelect = new Select(LeaveType);
+		leaveTypeSelect.selectByVisibleText("Full Day - Casual Leave");
 		Utility.waitForSeconds(1);
+
+		// Enter comment
+		wait.until(ExpectedConditions.elementToBeClickable(Comment));
 		Comment.sendKeys("TestComment");
 		Utility.waitForSeconds(1);
-		Submit.click();
-		 } catch (Exception e) {
-		        // Fallback: Use JavaScript
-		        // if sendKeys fails
-		        Log.info(
-		            "⚠️ SendKeys failed, " +
-		            "trying JavaScript...");
-		        
-		        JavascriptExecutor js = 
-		            (JavascriptExecutor) driver2;
-		        js.executeScript(
-		            "arguments[0].value='" 
-		            + FromDate + "';",
-		            ToDate);
 
-		        Log.info(
-		            "✅ Date entered via JS: "
-		            + ToDate);
-		    }
-		
-		
+		// Submit
+		wait.until(ExpectedConditions.elementToBeClickable(Submit));
+		Submit.click();
 	}
-	
+
+	/** Convenience wrapper: opens the form and immediately fills+submits it in one call. */
+	public void ClickonApplyLeave() throws InterruptedException
+	{
+		OpenApplyLeaveForm();
+		FillAndSubmitApplyLeave();
+	}
+
 
 	public void ClickonApplyLeaveBtn() throws InterruptedException
 	{

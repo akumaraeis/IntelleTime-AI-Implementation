@@ -15,6 +15,8 @@ import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
+import io.github.bonigarcia.wdm.WebDriverManager;
+
 import com.cms.pageObjects.AddTaskPage;
 import com.cms.pageObjects.AddTimesheetPage;
 import com.cms.pageObjects.AddTimesheetPage2;
@@ -89,6 +91,7 @@ public class BaseTest {
 	public void initBrowser(String browserName) throws IOException {
 		switch (browserName.toLowerCase()) {
 			case "firefox":
+				WebDriverManager.firefoxdriver().setup();
 				FirefoxOptions firefoxOptions = new FirefoxOptions();
 				firefoxOptions.addArguments("--incognito");
 				firefoxOptions.addArguments("--disable-notifications");
@@ -97,6 +100,7 @@ public class BaseTest {
 				driverR = new FirefoxDriver(firefoxOptions);
 				break;
 			case "chrome":
+				WebDriverManager.chromedriver().setup();
 				ChromeOptions options = new ChromeOptions();
 				options.addArguments("--no-sandbox");
 				options.addArguments("--disable-dev-shm-usage");
@@ -112,6 +116,7 @@ public class BaseTest {
 				driverR = new ChromeDriver(options);
 				break;
 			case "edge":
+				WebDriverManager.edgedriver().setup();
 				EdgeOptions edgeOptions = new EdgeOptions();
 				edgeOptions.addArguments("--incognito");
 				driverR = new EdgeDriver(edgeOptions);
@@ -133,7 +138,7 @@ public class BaseTest {
 	}
 
 	public void launchLocalUrl() throws IOException {
-		driverR.manage().window().maximize();
+		try { driverR.manage().window().maximize(); } catch (Exception ignored) {}
 		driverR.get(APP_URL_UI);
 	}
 
@@ -191,6 +196,7 @@ public class BaseTest {
 		mtp  = new MyTicketPage(driverR);
 		tcp  = new ChangePasswordPage(driverR);
 		slp  = new ShortLeavePage(driverR);
+	
 	}
 
 	// ── Teardown ──────────────────────────────────────────────────────────────

@@ -1,9 +1,14 @@
 package com.cms.testcases;
+
 import java.io.IOException;
+import java.time.Duration;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeSuite;
@@ -19,137 +24,226 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Test class for My Ticket module.
+ * TC_MyTicket_01 : Create a new support ticket through the My Ticket module.
  *
- * Flow:
- *   1. Launch local URL  →  http://192.168.1.10:8086/login
- *   2. Login as AutomationTestUser
- *   3. Navigate to My Leaves → My Ticket
- *   4. Click New Ticket and fill all input fields
- *   5. Submit and assert success message
- *
- * Inheritance: extends BaseTest (provides driverR, page objects, browser init)
+ * Assertions:
+ *   1. Login success — URL leaves the login page
+ *   2. My Ticket page loaded — "New Ticket" button is visible
+ *   3. Form fields — Category, SubCategory, Priority dropdowns are displayed and enabled
+ *   4. Category selection integrity — selected option is not the default placeholder
+ *   5. Subject field — value is non-empty after entry
+ *   6. Submit success — exact toast message "Ticket created successfully."
+ *   7. Message content integrity — message is not a generic error string
  */
 public class MyTicketTest extends BaseTest {
 
-	public SoftAssert sf;
-	public JavascriptExecutor js;
+    public SoftAssert sf;
+    public JavascriptExecutor js;
 
-	// ─── Suite Setup ──────────────────────────────────────────────────────────
+    private static final String EXPECTED_TICKET_MSG = "Ticket created successfully.";
+    private static final String LOGIN_URL_FRAG      = "login";
 
-	@BeforeSuite
-	public void setupLogging() {
-		Logger.getLogger("org.openqa.selenium.remote.http.WebSocket")
-		      .setLevel(Level.SEVERE);
-	}
+    @BeforeSuite
+    public void setupLogging() {
+        Logger.getLogger("org.openqa.selenium.remote.http.WebSocket")
+              .setLevel(Level.SEVERE);
+    }
 
-	// ─── Class Setup ─────────────────────────────────────────────────────────
+    @BeforeClass
+    @Parameters("browser")
+    public void openUrl(String browser) throws IOException {
+        initBrowser(browser);
+        creatingObject();
+        sf = new SoftAssert();
+    }
 
-	@BeforeClass
-	@Parameters("browser")
-	public void openUrl(String browser) throws IOException {
-		initBrowser(browser);
-		creatingObject();
-		sf = new SoftAssert();
-	}
+    @Test(priority = 1)
+    public void ValidateMyTicketCreationFunctionality() throws InterruptedException, IOException {
+        WebDriverWait wait      = new WebDriverWait(driverR, Duration.ofSeconds(15));
+        WebDriverWait shortWait = new WebDriverWait(driverR, Duration.ofSeconds(8));
 
-	// ─── Test Cases ───────────────────────────────────────────────────────────
+        // ── Step 1: Launch & Login ────────────────────────────────────────────
+        launchLocalUrl();
+        Log.info("Application launched: http://192.168.1.10:8086/login");
 
-	/**
-	 * TC_MyTicket_01 : Validate creating a new ticket under My Ticket module.
-	 *
-	 * Steps:
-	 *   1. Launch local application URL
-	 *   2. Login with AutomationTestUser / Test@123
-	 *   3. Navigate to My Leaves section in sidebar
-	 *   4. Click My Ticket navigation item
-	 *   5. Click New Ticket button
-	 *   6. Fill Category, Priority, Subject, Description, and Comment fields
-	 *   7. Submit the ticket form
-	 *   8. Assert success toaster message
-	 */
-	@Test(priority = 1)
-	public void ValidateMyTicketCreationFunctionality() throws InterruptedException, IOException {
+        lp.SendUserName();
+        lp.SendPassword();
+        lp.ClickonLoginBtn();
+        Utility.waitForSeconds(2);
 
-		launchLocalUrl();
-		Log.info("Application launched: http://192.168.1.10:8086/login");
+        // ASSERTION 1 — login success: browser must leave the login page
+        assertLoginSuccess(wait);
 
-		// ── Step 1: Login ─────────────────────────────────────────────────────
-		lp.SendUserName();
-		lp.SendPassword();
-		lp.ClickonLoginBtn();
-		Utility.waitForSeconds(2);
-		Log.info("User logged in as AutomationTestUser");
+        Utility.showTooltip("Step 1 → Login successful as AutomationTestUser");
 
-		Utility.showTooltip("Step 1 → Login successful as AutomationTestUser");
-		Utility.waitForSeconds(1);
+        // ── Step 2: Navigate to My Ticket ────────────────────────────────────
+        mtp.ClickonMyTicket();
+        Log.info("Navigated to My Ticket module");
+        Utility.waitForSeconds(1);
 
-		// ── Step 2: Navigate to My Ticket ────────────────────────────────────
+        // ASSERTION 2 — My Ticket page loaded: New Ticket button must be visible
+        boolean newTicketBtnVisible = false;
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//button[normalize-space()='+ New Ticket'] | //a[contains(normalize-space(),'New Ticket')]")));
+            newTicketBtnVisible = true;
+            Log.info("My Ticket page loaded — '+ New Ticket' button is visible");
+        } catch (Exception e) {
+            Log.warn("'+ New Ticket' button not found after navigation: " + e.getMessage());
+        }
+        sf.assertTrue(newTicketBtnVisible,
+            "My Ticket page did not load correctly — '+ New Ticket' button not found within 15s");
+        Utility.showTooltip("Step 2 → Navigated to My Ticket Module");
 
-		mtp.ClickonMyTicket();
-		Log.info("Navigated to My Ticket module");
+        // ── Step 3: Open New Ticket Form ─────────────────────────────────────
+        mtp.ClickonNewTicketBtn();
+        Log.info("Clicked New Ticket button — form is open");
+        Utility.waitForSeconds(1);
 
-		Utility.showTooltip("Step 2 → Navigated to My Ticket Module");
-		Utility.waitForSeconds(1);
+        // ASSERTION 3 — form fields are rendered and interactable
+        // Note: SubCategory is a cascading field, disabled until a Category is chosen — verified separately below.
+        boolean categoryFieldReady    = isElementDisplayedAndEnabled(shortWait, By.id("create-category"));
+        boolean priorityFieldReady    = isElementDisplayedAndEnabled(shortWait, By.id("create-priority"));
+        boolean subjectFieldReady     = isElementDisplayedAndEnabled(shortWait, By.id("create-subject"));
+        boolean descFieldReady        = isElementDisplayedAndEnabled(shortWait, By.id("create-description"));
 
-		// ── Step 3: Open New Ticket Form ─────────────────────────────────────
-		mtp.ClickonNewTicketBtn();
-		Log.info("Clicked New Ticket button — form is open");
+        sf.assertTrue(categoryFieldReady,    "New Ticket form: Category dropdown is not displayed or enabled");
+        sf.assertTrue(priorityFieldReady,    "New Ticket form: Priority dropdown is not displayed or enabled");
+        sf.assertTrue(subjectFieldReady,     "New Ticket form: Subject input is not displayed or enabled");
+        sf.assertTrue(descFieldReady,        "New Ticket form: Description textarea is not displayed or enabled");
+        Log.info("Form field presence: Category=" + categoryFieldReady
+            + " Priority=" + priorityFieldReady + " Subject=" + subjectFieldReady + " Desc=" + descFieldReady);
+        Utility.showTooltip("Step 3 → New Ticket form opened and all fields verified");
 
-		Utility.showTooltip("Step 3 → New Ticket form opened");
-		Utility.waitForSeconds(1);
+        // ── Step 4: Fill all input fields ────────────────────────────────────
+        mtp.SelectCategory();
+        Log.info("Category selected");
 
-		// ── Step 4: Fill all Input Fields ────────────────────────────────────
-		mtp.SelectCategory();
-		Log.info("Category selected");
+        // ASSERTION 4 — selected category is not the first placeholder ("--" or empty)
+        try {
+            WebElement categoryEl = driverR.findElement(By.id("create-category"));
+            Select categorySelect = new Select(categoryEl);
+            String selectedCategory = categorySelect.getFirstSelectedOption().getText().trim();
+            sf.assertFalse(selectedCategory.isEmpty() || selectedCategory.startsWith("--") || selectedCategory.startsWith("Select"),
+                "Category: placeholder is still selected after SelectCategory() — no option was actually chosen. Got: ["
+                    + selectedCategory + "]");
+            Log.info("Category selected value: [" + selectedCategory + "]");
+        } catch (Exception e) {
+            Log.warn("Could not verify selected category value: " + e.getMessage());
+        }
 
-		mtp.SelectSubCategory();
-		Log.info("SubCategory selected");
+        // ASSERTION 4b — SubCategory dropdown becomes enabled only after Category is selected (AJAX-populated)
+        boolean subCategoryFieldReady;
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(By.id("create-subcategory")));
+            subCategoryFieldReady = true;
+        } catch (Exception e) {
+            subCategoryFieldReady = false;
+            Log.warn("SubCategory dropdown did not become enabled after Category selection: " + e.getMessage());
+        }
+        sf.assertTrue(subCategoryFieldReady, "New Ticket form: SubCategory dropdown is not displayed or enabled");
 
-		mtp.SelectPriority();
-		Log.info("Priority selected");
+        mtp.SelectSubCategory();
+        Log.info("SubCategory selected");
 
-		// mtp.SelectTicketType();
-		// Log.info("Ticket type selected (if present)");
+        mtp.SelectPriority();
+        Log.info("Priority selected");
 
-		mtp.EnterSubject();
-		Log.info("Subject entered");
+        // ASSERTION 5 — selected priority is valid (non-placeholder)
+        try {
+            WebElement priorityEl = driverR.findElement(By.id("create-priority"));
+            Select prioritySelect = new Select(priorityEl);
+            String selectedPriority = prioritySelect.getFirstSelectedOption().getText().trim();
+            sf.assertFalse(selectedPriority.isEmpty() || selectedPriority.startsWith("--") || selectedPriority.startsWith("Select"),
+                "Priority: placeholder is still selected. Got: [" + selectedPriority + "]");
+            Log.info("Priority selected value: [" + selectedPriority + "]");
+        } catch (Exception e) {
+            Log.warn("Could not verify selected priority value: " + e.getMessage());
+        }
 
-		mtp.EnterDescription();
-		Log.info("Description entered");
+        mtp.EnterSubject();
+        Log.info("Subject entered");
 
-		// mtp.EnterComment();
-		// Log.info("Comment entered (if present)");
+        // ASSERTION 6 — subject field is not empty after entry
+        try {
+            WebElement subjectEl = driverR.findElement(By.id("create-subject"));
+            String subjectValue = subjectEl.getAttribute("value");
+            sf.assertFalse(subjectValue == null || subjectValue.trim().isEmpty(),
+                "Subject field is empty after EnterSubject() — input may not have been accepted");
+            Log.info("Subject field value: [" + subjectValue + "]");
+        } catch (Exception e) {
+            Log.warn("Could not verify subject field value: " + e.getMessage());
+        }
 
-		Utility.showTooltip("Step 4 → All input fields filled for the new ticket");
-		Utility.waitForSeconds(1);
+        mtp.EnterDescription();
+        Log.info("Description entered");
 
-		// ── Step 5: Submit Ticket ────────────────────────────────────────────
-		mtp.ClickonSubmitBtn();
-		Log.info("Ticket submission initiated");
+        Utility.showTooltip("Step 4 → All form fields filled and verified");
 
-		Utility.showTooltip("Step 5 → Ticket Submitted via Automation Script");
+        // ── Step 5: Submit ───────────────────────────────────────────────────
+        mtp.ClickonSubmitBtn();
+        Log.info("Ticket submission initiated");
+        Utility.showTooltip("Step 5 → Ticket submitted — waiting for confirmation toast");
 
-		// ── Step 6: Assert Success Toaster ───────────────────────────────────
-		WebElement Toaster = driverR.findElement(
-				By.xpath("//*[contains(text(),'successfully') or contains(text(),'Successfully')]"));
-		Utility.ExplicitWait(Toaster);
-		String ActToaster_Msg = Toaster.getText();
-		Log.info("Message Received on Submitting Ticket: " + ActToaster_Msg);
-		Log.info("Ticket Created Successfully — Message: " + ActToaster_Msg);
+        // ── Step 6: Assert exact success toast ────────────────────────────────
+        // Use WebDriverWait BEFORE accessing the element to avoid NoSuchElementException race condition
+        String actualMsg = "";
+        try {
+            WebElement toastEl = wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//div[contains(text(),'Ticket created successfully.')] " +
+                         "| //*[contains(@class,'Toastify__toast-body') and contains(normalize-space(),'Ticket')]")));
+            actualMsg = toastEl.getText().trim();
+            Utility.showCallout2("Ticket toast: " + actualMsg, toastEl);
+        } catch (Exception e) {
+            Log.warn("Ticket success toast not visible within 15s: " + e.getMessage());
+            sf.fail("Ticket creation toast did not appear within 15s — submit may have failed silently");
+        }
 
-		sf.assertTrue(ActToaster_Msg != null && !ActToaster_Msg.isEmpty(),
-				"Success message should not be empty after ticket creation");
+        // ASSERTION 7 — toast message is not null/empty
+        sf.assertFalse(actualMsg.isEmpty(),
+            "Ticket success message is empty — the toast did not contain any text");
 
-		Utility.showTooltip("Step 6 → Ticket Created Successfully! Message: " + ActToaster_Msg);
+        // ASSERTION 8 — exact message match
+        sf.assertEquals(actualMsg, EXPECTED_TICKET_MSG,
+            "Ticket creation message mismatch. Expected: [" + EXPECTED_TICKET_MSG + "] Actual: [" + actualMsg + "]");
 
-		sf.assertAll();
-	}
+        // ASSERTION 9 — message must not be an error string
+        sf.assertFalse(actualMsg.toLowerCase().contains("error") || actualMsg.toLowerCase().contains("fail"),
+            "Ticket success message contains an error keyword: [" + actualMsg + "]");
 
-	// ─── Class Teardown ───────────────────────────────────────────────────────
+        Log.info("Ticket Created Successfully — Message: " + actualMsg);
+        Utility.showTooltip("Step 6 → Ticket Created! Message: " + actualMsg);
 
-	@AfterClass
-	public void closebrowser() {
-		teardown();
-	}
+        sf.assertAll();
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private void assertLoginSuccess(WebDriverWait wait) {
+        try {
+            wait.until(driver -> !driver.getCurrentUrl().toLowerCase().contains(LOGIN_URL_FRAG));
+            String url = driverR.getCurrentUrl();
+            sf.assertFalse(url.toLowerCase().contains(LOGIN_URL_FRAG),
+                "Login failed — still on login page after credentials entered. URL: " + url);
+            Log.info("Login assertion passed — URL: " + url);
+        } catch (Exception e) {
+            sf.fail("Login timed out — page did not navigate away from login within 15s");
+            Log.error("Login assertion timed out: " + e.getMessage());
+        }
+    }
+
+    /** Returns true only if the element is both displayed AND enabled within the timeout. */
+    private boolean isElementDisplayedAndEnabled(WebDriverWait w, By locator) {
+        try {
+            WebElement el = w.until(ExpectedConditions.visibilityOfElementLocated(locator));
+            return el.isDisplayed() && el.isEnabled();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @AfterClass
+    public void closebrowser() {
+        teardown();
+    }
 }

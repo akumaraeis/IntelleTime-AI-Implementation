@@ -52,7 +52,7 @@ public class LoginPage extends BaseTest{
 	@FindBy(xpath="//button[normalize-space()='Sign In']")
 	private WebElement Login ;
 	
-	@FindBy(xpath="//span[@class='fw-bold']")
+	@FindBy(xpath="//span[contains(@class,'fw-bold')]")
 	private WebElement ProfileName ;
 	
 	@FindBy(xpath="//button[normalize-space()='Logout']")
@@ -172,7 +172,7 @@ public class LoginPage extends BaseTest{
 		js = (JavascriptExecutor)driver2;
 		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:2px solid green;')",UserName );
 
-		UserName.sendKeys("Faraz");
+		UserName.sendKeys("hrptest@test.com");
 
 		Thread.sleep(2000);
 	}

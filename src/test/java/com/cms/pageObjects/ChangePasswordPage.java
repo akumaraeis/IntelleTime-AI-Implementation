@@ -43,7 +43,7 @@ public class ChangePasswordPage extends BaseTest{
 //	@FindBy(xpath="//*[contains(text(),'Username')]")
 //	private WebElement UserName ;
 
-	@FindBy(xpath="//input[@placeholder='Enter Username']")
+	@FindBy(xpath="//input[@placeholder='Enter username']")
 	private WebElement UserName ;
 	
 	@FindBy(xpath="//input[@placeholder='Enter password']")
@@ -61,15 +61,19 @@ public class ChangePasswordPage extends BaseTest{
 	@FindBy(xpath="//a[normalize-space()='Change Password']")
 	private WebElement ChangePassword ;
 	
-	@FindBy(xpath="//input[@placeholder='Current password']")
+	@FindBy(xpath="//input[@placeholder='Enter current password']")
 	private WebElement Currentpassword ;
 	
-	@FindBy(xpath="//input[@placeholder='New password']")
+	@FindBy(xpath="//input[@placeholder='Enter new password']")
 	private WebElement Newpassword ;
 	
-	@FindBy(xpath="//input[@placeholder='Confirm password']")
+	@FindBy(xpath="//input[@placeholder='Confirm new password']")
 	private WebElement Confirmpassword ;
-	// *********Construction Declaration to initialize Data Member********	
+
+	@FindBy(xpath="//span[normalize-space()='Submit']")
+	private WebElement SubmitChangePassword ;
+
+	// *********Construction Declaration to initialize Data Member********
 	
 	public ChangePasswordPage(WebDriver driverR)
 	{
@@ -200,7 +204,7 @@ public class ChangePasswordPage extends BaseTest{
 		Utility.ExplicitWait(Newpassword);
 		js = (JavascriptExecutor)driver2;
 		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",Newpassword );
-		Newpassword.sendKeys("Test@123");
+		Newpassword.sendKeys("Test@1234");
 	}
 	
 	public void ClickonconfirmPassword() throws InterruptedException
@@ -208,7 +212,40 @@ public class ChangePasswordPage extends BaseTest{
 		Utility.ExplicitWait(Confirmpassword);
 		js = (JavascriptExecutor)driver2;
 		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",Confirmpassword );
+		Confirmpassword.sendKeys("Test@1234");
+	}
+
+	public void ClickonCurrentPassword2() throws InterruptedException
+	{
+		Utility.ExplicitWait(Currentpassword);
+		js = (JavascriptExecutor)driver2;
+		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",Currentpassword );
+		Currentpassword.sendKeys("Test@1234");
+	}
+	
+	public void ClickonNewPassword2() throws InterruptedException
+	{
+		Utility.ExplicitWait(Newpassword);
+		js = (JavascriptExecutor)driver2;
+		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",Newpassword );
+		Newpassword.sendKeys("Test@123");
+	}
+	
+	public void ClickonconfirmPassword2() throws InterruptedException
+	{
+		Utility.ExplicitWait(Confirmpassword);
+		js = (JavascriptExecutor)driver2;
+		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",Confirmpassword );
 		Confirmpassword.sendKeys("Test@123");
+	}
+
+	public void ClickonSubmitChangePasswordBtn() throws InterruptedException
+	{
+		Utility.ExplicitWait(SubmitChangePassword);
+		js = (JavascriptExecutor)driver2;
+		js.executeScript("arguments[0].setAttribute('style','background:yellow;border:4px solid green;')",SubmitChangePassword );
+		Utility.showCallout("Submitting Change Password form", SubmitChangePassword);
+		SubmitChangePassword.click();
 	}
 }
 

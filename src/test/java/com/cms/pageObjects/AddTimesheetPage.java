@@ -61,13 +61,13 @@ public class AddTimesheetPage extends BaseTest{
 	@FindBy(xpath="(//div[@class=\"mb-3 w-75 input-group\"]//input)[1]")
 	private WebElement ClockinDate ;	
 	
-	@FindBy(xpath="(//*[text() ='Time In'])[2]")
+	@FindBy(xpath="(//*[contains(normalize-space(),'Time In')])[last()]")
 	private WebElement ClockinTime ;
-		
+
 	@FindBy(xpath="(//div[@class=\"mb-3 w-75 input-group\"]//input)[3]")
 	private WebElement ClockOutDate ;
-	
-	@FindBy(xpath="(//*[text() ='Time Out'])[2]")
+
+	@FindBy(xpath="(//*[contains(normalize-space(),'Time Out')])[last()]")
 	private WebElement ClockOutTime ;
 
 	
@@ -80,7 +80,7 @@ public class AddTimesheetPage extends BaseTest{
 	@FindBy(xpath="//option[@value='01:00:00']")
 	private WebElement BreakDuration2 ;
 	
-	@FindBy(xpath="//a[@class='me-2 fw-bold btn btn-primary btn-sm']")
+	@FindBy(xpath="//a[contains(@class,'btn-primary') and contains(@class,'btn-sm')] | //button[contains(@class,'btn-primary') and contains(normalize-space(),'Timesheet')]")
 	private WebElement AddNewTimesheet ;
 	
 	@FindBy(xpath="//a[normalize-space()='Timesheet']")
@@ -152,7 +152,7 @@ public class AddTimesheetPage extends BaseTest{
 	@FindBy(xpath="//li[normalize-space()='100']")
 	private WebElement SelectRecordsPerPage ;
 	
-	@FindBy(xpath="//a[normalize-space()='Attendance']")
+	@FindBy(xpath="//*[contains(@class,'d-flex') and contains(@class,'align-items-center')]//span[contains(text(),'Attendance')] | //a[contains(normalize-space(),'Attendance')] | //span[contains(normalize-space(),'Attendance') and not(descendant::span)]")
 	private WebElement Attendance ;
 	// *********Construction Declaration to initialize Data Member********	
 	
